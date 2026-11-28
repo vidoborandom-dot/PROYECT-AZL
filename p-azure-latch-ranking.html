@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>P. AZURE LATCH // RANKING</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Chakra+Petch:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Chakra Petch', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-void: #030712;
+      --neon-blue: #00d2ff;
+      --electric-cyan: #38bdf8;
+      --accent-gold: #facc15;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .bluelock-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: #030712;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 210, 255, 0.22), transparent 58%),
+        radial-gradient(circle at 85% 25%, rgba(37, 99, 235, 0.16), transparent 45%),
+        linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    .custom-wallpaper-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background-image: url("./fondo.jpg");
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 0.16;
+      filter: saturate(1.3) contrast(1.1);
+    }
+
+    .metal-card {
+      background: linear-gradient(155deg, rgba(13, 25, 49, 0.9), rgba(5, 11, 24, 0.94));
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      box-shadow:
+        inset 0 1px 0 0 rgba(186, 230, 253, 0.2),
+        0 10px 28px -10px rgba(0, 0, 0, 0.85);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .metal-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(0, 210, 255, 0.72);
+      box-shadow:
+        inset 0 1px 0 0 rgba(186, 230, 253, 0.35),
+        0 14px 32px -8px rgba(0, 210, 255, 0.25);
+    }
+
+    .top-1-glow {
+      border-color: rgba(250, 204, 21, 0.65) !important;
+      box-shadow:
+        inset 0 1px 0 0 rgba(254, 240, 138, 0.35),
+        0 12px 34px -8px rgba(250, 204, 21, 0.24);
+    }
+
+    .neon-title {
+      font-family: 'Chakra Petch', sans-serif;
+      text-shadow: 0 0 24px rgba(0, 210, 255, 0.45);
+    }
+
+    .scanline-bar {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #00d2ff, #38bdf8, transparent);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <div class="custom-wallpaper-layer" aria-hidden="true"></div>
+  <div class="bluelock-bg" aria-hidden="true"></div>
+
+  <div
+    id="toastBanner"
+    class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-sky-400/50 bg-slate-950/95 px-4 py-3 text-sm text-sky-100 shadow-2xl backdrop-blur-md transition-all"
+    role="status"
+    aria-live="polite"
+  >
+    <div class="flex items-center gap-2.5">
+      <span id="toastDot" class="h-2.5 w-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+      <span id="toastText">Estado actualizado</span>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+    <header class="mb-7 rounded-2xl border border-sky-400/30 bg-slate-950/80 p-5 sm:p-7 backdrop-blur-md shadow-2xl">
+      <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <div class="mb-2 inline-flex items-center gap-2 rounded-full border border-sky-400/40 bg-sky-500/10 px-3 py-1 text-xs font-semibold tracking-widest text-sky-300 uppercase">
+            <span class="h-2 w-2 rounded-full bg-cyan-400 animate-ping"></span>
+            NEO EGOIST LEAGUE // DISCORD SYNC
+          </div>
+          <h1 class="neon-title text-2xl sm:text-4xl lg:text-5xl font-bold tracking-wider text-white uppercase">
+            P. AZURE LATCH <span class="text-sky-400">// RANKING</span>
+          </h1>
+          <p class="mt-2 max-w-2xl text-sm text-slate-300">
+            Clasificación oficial de jugadores sincronizada desde Discord hacia Firebase Realtime Database. Filtra egos, revisa ofertas y consulta la tabla.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <button
+            id="btnReload"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-xl border border-sky-400/50 bg-sky-500/15 px-4 py-2.5 text-sm font-semibold text-sky-200 hover:bg-sky-500/25 hover:border-sky-300 active:scale-[0.99] transition cursor-pointer"
+          >
+            <svg id="reloadIcon" class="h-4 w-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Recargar Firebase</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="scanline-bar my-5 opacity-75"></div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
+          <div class="text-xs font-medium uppercase tracking-wider text-slate-400">Origen de Datos</div>
+          <div id="dataSourceBadge" class="mt-1 flex items-center gap-2 text-sm font-bold text-sky-300">
+            <span class="h-2 w-2 rounded-full bg-sky-400"></span>
+            <span>Roster Oficial (34 Miembros)</span>
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
+          <div class="text-xs font-medium uppercase tracking-wider text-slate-400">Jugadores en Lista</div>
+          <div id="playerCountMetric" class="mt-1 font-display text-xl font-bold text-white">34</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
+          <div class="text-xs font-medium uppercase tracking-wider text-slate-400">Última Sincronización</div>
+          <div id="lastSyncMetric" class="mt-1 text-sm font-semibold text-slate-200">--:--:--</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="mb-6 rounded-2xl border border-slate-800/90 bg-slate-950/75 p-4 backdrop-blur-md">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div class="relative flex-1">
+          <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            class="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-400 focus:border-sky-400 focus:outline-none"
+            placeholder="Buscar jugador por nombre o ID de Discord..."
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label for="sortSelect" class="sr-only">Ordenar por</label>
+          <select
+            id="sortSelect"
+            class="rounded-xl border border-slate-700/80 bg-slate-900/90 px-3.5 py-2.5 text-sm font-medium text-slate-100 focus:border-sky-400 focus:outline-none cursor-pointer"
+          >
+            <option value="rank_asc">Orden: Puesto (#1 → #N)</option>
+            <option value="stat_desc">Orden: Valor / Stat (Mayor ¥)</option>
+            <option value="stat_asc">Orden: Valor / Stat (Menor ¥)</option>
+            <option value="name_asc">Orden: Nombre (A → Z)</option>
+          </select>
+
+          <div class="inline-flex rounded-xl border border-slate-700/80 bg-slate-900/90 p-1" role="group" aria-label="Selector de vista">
+            <button
+              id="btnViewCards"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition cursor-pointer"
+            >
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2h-4a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zm10 0a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2h-4a2 2 0 01-2-2v-4z" />
+              </svg>
+              <span>Tarjetas</span>
+            </button>
+            <button
+              id="btnViewList"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer"
+            >
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <span>Lista</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div
+      id="demoNotice"
+      class="mb-6 rounded-xl border border-sky-400/35 bg-sky-500/10 px-4 py-3 text-xs sm:text-sm text-sky-100"
+    >
+      <strong class="font-bold text-sky-300">Roster Activo (34 Miembros en ¥0):</strong>
+      Mostrando la lista de miembros en orden con precio inicial <code class="rounded bg-slate-950/80 px-1.5 py-0.5 text-amber-300">¥0</code> junto a su foto. Usa <strong>Recargar Firebase</strong> si deseas importar datos desde <code class="rounded bg-slate-950/80 px-1.5 py-0.5 text-sky-300">/ranking.json</code>.
+    </div>
+
+    <main id="rankingContainer" class="min-h-[280px]">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="h-44 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 animate-pulse"></div>
+        <div class="h-44 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 animate-pulse"></div>
+        <div class="h-44 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 animate-pulse"></div>
+      </div>
+    </main>
+
+    <footer class="mt-10 border-t border-slate-800/80 pt-5 text-center text-xs text-slate-400">
+      P. AZURE LATCH // RANKING — Interfaz táctica conectada a Firebase Realtime Database.
+    </footer>
+  </div>
+
+  <div
+    id="playerModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalPlayerName"
+  >
+    <div class="relative w-full max-w-lg rounded-2xl border border-sky-400/45 bg-slate-950 p-6 shadow-2xl">
+      <button
+        id="btnCloseModal"
+        type="button"
+        aria-label="Cerrar modal"
+        class="absolute right-4 top-4 rounded-lg border border-slate-700 bg-slate-900 p-2 text-slate-300 hover:border-sky-400 hover:text-white transition cursor-pointer"
+      >
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-4">
+        <img
+          id="modalAvatar"
+          src=""
+          alt=""
+          class="h-20 w-20 rounded-2xl border-2 border-sky-400/60 object-cover bg-slate-900"
+        />
+        <div>
+          <span id="modalRankBadge" class="inline-block rounded-md bg-sky-500/15 border border-sky-400/40 px-2.5 py-0.5 font-display text-xs font-bold tracking-wider text-sky-300 uppercase">
+            PUESTO #1
+          </span>
+          <h3 id="modalPlayerName" class="mt-1 font-display text-2xl font-bold tracking-wide text-white uppercase">
+            JUGADOR
+          </h3>
+          <p id="modalPlayerMeta" class="text-xs text-sky-300/90 mt-0.5">--</p>
+          <p id="modalPlayerId" class="text-xs text-slate-400 font-mono mt-0.5">ID: --</p>
+        </div>
+      </div>
+
+      <div class="my-5 rounded-xl border border-amber-400/35 bg-amber-500/10 p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-amber-300/90">Precio / Stat Actual</div>
+          <div id="modalPlayerStat" class="mt-0.5 font-display text-2xl font-bold text-amber-300">¥0</div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs uppercase tracking-wider text-slate-400">Ego Rating</div>
+          <div id="modalEgoRating" class="mt-0.5 font-display text-xl font-bold text-sky-300">70 OVR</div>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <div class="mb-1 flex justify-between text-slate-300">
+            <span>Ego / Definición</span>
+            <span id="attrEgoVal" class="font-bold text-sky-300">--</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="attrEgoBar" class="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-300" style="width: 75%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="mb-1 flex justify-between text-slate-300">
+            <span>Visión Espacial / Lectura</span>
+            <span id="attrVisionVal" class="font-bold text-sky-300">--</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="attrVisionBar" class="h-full rounded-full bg-gradient-to-r from-blue-500 to-sky-300" style="width: 70%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="mb-1 flex justify-between text-slate-300">
+            <span>Impacto en Cancha</span>
+            <span id="attrImpactVal" class="font-bold text-amber-300">--</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="attrImpactBar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-300" style="width: 72%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end">
+        <button
+          id="btnModalDone"
+          type="button"
+          class="rounded-xl bg-sky-500 px-5 py-2 text-sm font-bold text-slate-950 hover:bg-sky-400 transition cursor-pointer"
+        >
+          Cerrar ficha
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULT_FIREBASE_URL = "https://ranking-p-azure-latch-default-rtdb.firebaseio.com/ranking.json";
+
+      function buildAvatarPlaceholder(label, bgHex = "082f49", fgHex = "38bdf8") {
+        const clean = String(label || "AZL")
+          .replace(/[^A-Za-z0-9]/g, "")
+          .slice(0, 3)
+          .toUpperCase() || "AZL";
+        return `https://placehold.co/128x128/${bgHex}/${fgHex}?text=${encodeURIComponent(clean)}`;
+      }
+
+      const DEMO_PLAYERS = [
+        { id: "dc_01_papitas03521", rank: 1, name: "papitas03521 🧟 EXAM", handle: "ce8sar", stat: "¥0", photo: buildAvatarPlaceholder("PAP", "082f49", "38bdf8"), position: "🧟 EXAM • ce8sar", club: "P. AZURE LATCH" },
+        { id: "dc_02_azure_lost_pluss", rank: 2, name: "Azure (@Lost_Pluss) ⚔️ AZLL", handle: "losst_pluss", stat: "¥0", photo: buildAvatarPlaceholder("AZR", "0c4a6e", "7dd3fc"), position: "⚔️ AZLL • losst_pluss", club: "P. AZURE LATCH" },
+        { id: "dc_03_benjamincillo_will", rank: 3, name: "Benjamincillo_Will ⚔️ AZLL", handle: "bemjamimcillo_will", stat: "¥0", photo: buildAvatarPlaceholder("BEN", "172554", "60a5fa"), position: "⚔️ AZLL • bemjamimcillo_will", club: "P. AZURE LATCH" },
+        { id: "dc_04_delaylatch", rank: 4, name: "DELAYLATCH (@edwinromero27)", handle: "davocito", stat: "¥0", photo: buildAvatarPlaceholder("DEL", "1e1b4b", "a5b4fc"), position: "davocito", club: "P. AZURE LATCH" },
+        { id: "dc_05_pain_leandroxd192", rank: 5, name: "Pain (@leandroxd192)", handle: "leandroxd193_kox", stat: "¥0", photo: buildAvatarPlaceholder("PAI", "042f2e", "5eead4"), position: "leandroxd193_kox", club: "P. AZURE LATCH" },
+        { id: "dc_06_exp204", rank: 6, name: "exp204 (@oscargabriel2911)", handle: "exp204", stat: "¥0", photo: buildAvatarPlaceholder("EXP", "311042", "e879f9"), position: "exp204", club: "P. AZURE LATCH" },
+        { id: "dc_07_kiyomi", rank: 7, name: "Kiyomi (@HazelMaryx) 🌙 COTN", handle: "zkividi_._", stat: "¥0", photo: buildAvatarPlaceholder("KIY", "1e293b", "38bdf8"), position: "🌙 COTN • zkividi_._", club: "P. AZURE LATCH" },
+        { id: "dc_08_son_acelerastemilatir", rank: 8, name: "Son (@acelerastemilatir)", handle: "gogeta0233", stat: "¥0", photo: buildAvatarPlaceholder("SON", "0f172a", "93c5fd"), position: "gogeta0233", club: "P. AZURE LATCH" },
+        { id: "dc_09_uwusitaq", rank: 9, name: "Uwusitaq (@hvguuthilos) 💜 CDC", handle: "holaalol24", stat: "¥0", photo: buildAvatarPlaceholder("UWU", "2e1065", "c084fc"), position: "💜 CDC • holaalol24", club: "P. AZURE LATCH" },
+        { id: "dc_10_arthuruxd", rank: 10, name: "ArthurUwUxd 💎 AZL", handle: "gonzsproblk777", stat: "¥0", photo: buildAvatarPlaceholder("ART", "083344", "22d3ee"), position: "💎 AZL • gonzsproblk777", club: "P. AZURE LATCH" },
+        { id: "dc_11_hoshino", rank: 11, name: "Hoshino (@HoshinoTK) 💧 BAGL", handle: "yamaiowo", stat: "¥0", photo: buildAvatarPlaceholder("HOS", "0c4a6e", "38bdf8"), position: "💧 BAGL • yamaiowo", club: "P. AZURE LATCH" },
+        { id: "dc_12_angelo777", rank: 12, name: "angelo777 (@angeloerique)", handle: "angelo_xd1234", stat: "¥0", photo: buildAvatarPlaceholder("ANG", "172554", "93c5fd"), position: "angelo_xd1234", club: "P. AZURE LATCH" },
+        { id: "dc_13_gunsu703", rank: 13, name: "Gunsu703", handle: "nilio3456", stat: "¥0", photo: buildAvatarPlaceholder("GUN", "1e293b", "cbd5e1"), position: "nilio3456", club: "P. AZURE LATCH" },
+        { id: "dc_14_yupitayson_777", rank: 14, name: "Yupitayson_777 (@Jose0429121987) 💎 AZL", handle: "papi_jose123", stat: "¥0", photo: buildAvatarPlaceholder("YUP", "083344", "67e8f9"), position: "💎 AZL • papi_jose123", club: "P. AZURE LATCH" },
+        { id: "dc_15_sefermapas", rank: 15, name: "sefermapas 💛 NERU", handle: "sefermapa", stat: "¥0", photo: buildAvatarPlaceholder("SEF", "422006", "facc15"), position: "💛 NERU • sefermapa", club: "P. AZURE LATCH" },
+        { id: "dc_16_kinitopet", rank: 16, name: "KinitoPet (@LedgerZenn) 🌙 HYPNo", handle: "monochrome_.", stat: "¥0", photo: buildAvatarPlaceholder("KIN", "1e1b4b", "a5b4fc"), position: "🌙 HYPNo • monochrome_.", club: "P. AZURE LATCH" },
+        { id: "dc_17_cro_reeiniciando", rank: 17, name: "Cro (@reeiniciando) ⚔️ AZLL", handle: "bl0od_revenge", stat: "¥0", photo: buildAvatarPlaceholder("CRO", "450a0a", "f87171"), position: "⚔️ AZLL • bl0od_revenge", club: "P. AZURE LATCH" },
+        { id: "dc_18_akemi", rank: 18, name: "Akemi (@IKERALI250411) 💎 AZL", handle: "sansulb", stat: "¥0", photo: buildAvatarPlaceholder("AKE", "083344", "38bdf8"), position: "💎 AZL • sansulb", club: "P. AZURE LATCH" },
+        { id: "dc_19_agutuff", rank: 19, name: "Agutuff (@PlayerofTSB92)", handle: "agxstxnbrow", stat: "¥0", photo: buildAvatarPlaceholder("AGU", "0f172a", "7dd3fc"), position: "agxstxnbrow", club: "P. AZURE LATCH" },
+        { id: "dc_20_showdy_2002", rank: 20, name: "showdy_2002 (@Dereckjijiji06)", handle: "tukaiserestaenllamasxd71", stat: "¥0", photo: buildAvatarPlaceholder("SHO", "1e293b", "93c5fd"), position: "tukaiserestaenllamasxd71", club: "P. AZURE LATCH" },
+        { id: "dc_21_akeru_kirai", rank: 21, name: "akeru_kirai (@joelguajardo9)", handle: "kure_ikari", stat: "¥0", photo: buildAvatarPlaceholder("AKE", "172554", "60a5fa"), position: "kure_ikari", club: "P. AZURE LATCH" },
+        { id: "dc_22_andrs8849", rank: 22, name: "andrs8849 💎 AZL", handle: "_juuliam.n", stat: "¥0", photo: buildAvatarPlaceholder("AND", "083344", "22d3ee"), position: "💎 AZL • _juuliam.n", club: "P. AZURE LATCH" },
+        { id: "dc_23_the_emperor", rank: 23, name: "★👑𝒯𝒽𝑒 𝐸𝓂𝓅𝑒𝓇𝑜𝓇👑★ 🌙 UMA", handle: "comunistcat0671", stat: "¥0", photo: buildAvatarPlaceholder("EMP", "422006", "fde047"), position: "🌙 UMA • comunistcat0671", club: "P. AZURE LATCH" },
+        { id: "dc_24_malsecond", rank: 24, name: "MalSecond (@tonny_dal83) ☠️ COTH", handle: "second_brance", stat: "¥0", photo: buildAvatarPlaceholder("MAL", "450a0a", "fca5a5"), position: "☠️ COTH • second_brance", club: "P. AZURE LATCH" },
+        { id: "dc_25_rip_verity", rank: 25, name: "rip_verity (@car1o2bkn)", handle: "car1o2bkn.", stat: "¥0", photo: buildAvatarPlaceholder("RIP", "042f2e", "34d399"), position: "car1o2bkn.", club: "P. AZURE LATCH" },
+        { id: "dc_26_keyzer", rank: 26, name: "Keyzer (@ELDIOSBGXDXD) 💎 AZL", handle: "azurexd144", stat: "¥0", photo: buildAvatarPlaceholder("KEY", "083344", "38bdf8"), position: "💎 AZL • azurexd144", club: "P. AZURE LATCH" },
+        { id: "dc_27_sopedropro", rank: 27, name: "sopedropro (@seenojjjhtr)", handle: "juanhuisca", stat: "¥0", photo: buildAvatarPlaceholder("SOP", "172554", "7dd3fc"), position: "juanhuisca", club: "P. AZURE LATCH" },
+        { id: "dc_28_sr_random", rank: 28, name: "Sr_Random (@NotE_uriel34)", handle: "sr_random", stat: "¥0", photo: buildAvatarPlaceholder("SRR", "1e293b", "cbd5e1"), position: "sr_random", club: "P. AZURE LATCH" },
+        { id: "dc_29_salchipapafar", rank: 29, name: "salchipapaFAR (@sasukepobre775) ❄️ PDLG", handle: "salchipapafar", stat: "¥0", photo: buildAvatarPlaceholder("SAL", "0c4a6e", "bae6fd"), position: "❄️ PDLG • salchipapafar", club: "P. AZURE LATCH" },
+        { id: "dc_30_rodrigovalencia_aa", rank: 30, name: "rodrigovalencia_aa ⚡ NZL", handle: "rodrigouv_74933", stat: "¥0", photo: buildAvatarPlaceholder("ROD", "082f49", "38bdf8"), position: "⚡ NZL • rodrigouv_74933", club: "P. AZURE LATCH" },
+        { id: "dc_31_davidx11", rank: 31, name: "DavidX11 (@davidirije231x11)", handle: "davidx110", stat: "¥0", photo: buildAvatarPlaceholder("DAV", "0f172a", "93c5fd"), position: "davidx110", club: "P. AZURE LATCH" },
+        { id: "dc_32_tamalito", rank: 32, name: "Tamalito (@Tameles035) ⚔️ Ez", handle: "tamalin032", stat: "¥0", photo: buildAvatarPlaceholder("TAM", "172554", "60a5fa"), position: "⚔️ Ez • tamalin032", club: "P. AZURE LATCH" },
+        { id: "dc_33_tamaki_kid", rank: 33, name: "𝒯𝒶𝓂𝒶𝓀𝒾-𝒦𝐼𝒟 ⚡ MHUR", handle: "jart0640", stat: "¥0", photo: buildAvatarPlaceholder("TMA", "1e1b4b", "93c5fd"), position: "⚡ MHUR • jart0640", club: "P. AZURE LATCH" },
+        { id: "dc_34_kid_mobileplaynowwaza", rank: 34, name: "Kid [@mobileplaynowwaza] ⚔️ AZLL", handle: "oliverkid_azl", stat: "¥0", photo: buildAvatarPlaceholder("KID", "082f49", "7dd3fc"), position: "⚔️ AZLL • oliverkid_azl", club: "P. AZURE LATCH" }
+      ];
+
+      let state = {
+        players: [],
+        isDemo: true,
+        searchQuery: "",
+        sortBy: "rank_asc",
+        viewMode: "cards",
+        firebaseUrl: DEFAULT_FIREBASE_URL
+      };
+
+      const el = {
+        rankingContainer: document.getElementById("rankingContainer"),
+        searchInput: document.getElementById("searchInput"),
+        sortSelect: document.getElementById("sortSelect"),
+        btnViewCards: document.getElementById("btnViewCards"),
+        btnViewList: document.getElementById("btnViewList"),
+        btnReload: document.getElementById("btnReload"),
+        reloadIcon: document.getElementById("reloadIcon"),
+        dataSourceBadge: document.getElementById("dataSourceBadge"),
+        playerCountMetric: document.getElementById("playerCountMetric"),
+        lastSyncMetric: document.getElementById("lastSyncMetric"),
+        demoNotice: document.getElementById("demoNotice"),
+        toastBanner: document.getElementById("toastBanner"),
+        toastText: document.getElementById("toastText"),
+        toastDot: document.getElementById("toastDot"),
+        playerModal: document.getElementById("playerModal"),
+        btnCloseModal: document.getElementById("btnCloseModal"),
+        btnModalDone: document.getElementById("btnModalDone"),
+        modalAvatar: document.getElementById("modalAvatar"),
+        modalRankBadge: document.getElementById("modalRankBadge"),
+        modalPlayerName: document.getElementById("modalPlayerName"),
+        modalPlayerMeta: document.getElementById("modalPlayerMeta"),
+        modalPlayerId: document.getElementById("modalPlayerId"),
+        modalPlayerStat: document.getElementById("modalPlayerStat"),
+        modalEgoRating: document.getElementById("modalEgoRating"),
+        attrEgoVal: document.getElementById("attrEgoVal"),
+        attrEgoBar: document.getElementById("attrEgoBar"),
+        attrVisionVal: document.getElementById("attrVisionVal"),
+        attrVisionBar: document.getElementById("attrVisionBar"),
+        attrImpactVal: document.getElementById("attrImpactVal"),
+        attrImpactBar: document.getElementById("attrImpactBar")
+      };
+
+      let toastTimer = null;
+
+      function showToast(message, type = "info") {
+        if (!el.toastBanner || !el.toastText) return;
+        el.toastText.textContent = message;
+        el.toastDot.className = "h-2.5 w-2.5 rounded-full " + (
+          type === "error"
+            ? "bg-rose-400"
+            : type === "success"
+            ? "bg-emerald-400"
+            : "bg-sky-400 animate-pulse"
+        );
+        el.toastBanner.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toastBanner.classList.add("hidden");
+        }, 3200);
+      }
+
+      function parseStatNumber(statStr) {
+        if (typeof statStr === "number") return Number.isFinite(statStr) ? statStr : 0;
+        if (!statStr) return 0;
+        const cleaned = String(statStr).replace(/[^0-9.-]+/g, "");
+        const num = Number(cleaned);
+        return Number.isFinite(num) ? num : 0;
+      }
+
+      function formatStatDisplay(statValue) {
+        if (statValue === undefined || statValue === null || String(statValue).trim() === "") {
+          return "¥0";
+        }
+        const str = String(statValue).trim();
+        if (str.startsWith("¥") || str.toUpperCase().startsWith("YEN")) {
+          return str;
+        }
+        const numeric = parseStatNumber(str);
+        if (numeric > 0) {
+          return "¥" + numeric.toLocaleString("en-US");
+        }
+        return "¥" + str;
+      }
+
+      function normalizeFirebaseData(rawData) {
+        if (!rawData) return [];
+        const entries = Array.isArray(rawData)
+          ? rawData.filter((item) => item !== null && typeof item === "object")
+          : typeof rawData === "object"
+          ? Object.entries(rawData).map(([key, val]) => ({ id: key, ...(val && typeof val === "object" ? val : {}) }))
+          : [];
+
+        return entries.map((item, idx) => {
+          const id = String(item.id || `player_${idx + 1}`);
+          const rank = Number.isFinite(Number(item.rank)) ? Number(item.rank) : idx + 1;
+          const name = String(item.name || item.username || `JUGADOR ${idx + 1}`);
+          const stat = item.stat !== undefined ? item.stat : "¥0";
+          const fallbackAvatar = buildAvatarPlaceholder(name);
+          const photo = item.photo && String(item.photo).trim() ? String(item.photo).trim() : fallbackAvatar;
+
+          return {
+            id,
+            rank,
+            name,
+            handle: item.handle || "",
+            stat: formatStatDisplay(stat),
+            statValue: parseStatNumber(stat),
+            photo,
+            position: item.position || item.handle || "MIEMBRO",
+            club: item.club || "P. AZURE LATCH"
+          };
+        });
+      }
+
+      function activateDemoMode(reasonText) {
+        state.isDemo = true;
+        state.players = DEMO_PLAYERS.map((p, idx) => ({
+          ...p,
+          rank: idx + 1,
+          stat: formatStatDisplay(p.stat),
+          statValue: parseStatNumber(p.stat)
+        }));
+        el.demoNotice.classList.remove("hidden");
+        el.dataSourceBadge.innerHTML = `<span class="h-2 w-2 rounded-full bg-sky-400"></span><span class="text-sky-300">Roster 34 Miembros (¥0)</span>`;
+        updateMetrics();
+        renderRanking();
+        if (reasonText) {
+          showToast(reasonText, "info");
+        }
+      }
+
+      async function fetchRankingFromFirebase(showFeedback = true) {
+        el.reloadIcon.classList.add("animate-spin");
+        try {
+          const targetUrl = state.firebaseUrl || DEFAULT_FIREBASE_URL;
+          const separator = targetUrl.includes("?") ? "&" : "?";
+          const fetchUrl = `${targetUrl}${separator}_t=${Date.now()}`;
+
+          const response = await fetch(fetchUrl, { method: "GET", cache: "no-store" });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          const normalized = normalizeFirebaseData(data);
+
+          if (!normalized.length) {
+            activateDemoMode("Firebase sin datos aún: manteniendo los 34 miembros en ¥0.");
+            return;
+          }
+
+          state.isDemo = false;
+          state.players = normalized;
+          el.demoNotice.classList.add("hidden");
+          el.dataSourceBadge.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-400"></span><span class="text-emerald-300">Firebase Realtime DB</span>`;
+          updateMetrics();
+          renderRanking();
+
+          if (showFeedback) {
+            showToast(`Sincronizados ${normalized.length} jugadores desde Firebase.`, "success");
+          }
+        } catch (error) {
+          console.warn("Error consultando Firebase:", error);
+          activateDemoMode("Sin conexión o datos pendientes en Firebase: roster de 34 miembros en ¥0 activo.");
+        } finally {
+          el.reloadIcon.classList.remove("animate-spin");
+        }
+      }
+
+      function updateMetrics() {
+        el.playerCountMetric.textContent = String(state.players.length);
+        const now = new Date();
+        el.lastSyncMetric.textContent = now.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+      }
+
+      function getFilteredAndSortedPlayers() {
+        const q = state.searchQuery.trim().toLowerCase();
+        let list = state.players.filter((p) => {
+          if (!q) return true;
+          return (
+            p.name.toLowerCase().includes(q) ||
+            p.handle.toLowerCase().includes(q) ||
+            p.id.toLowerCase().includes(q) ||
+            `#${p.rank}`.includes(q)
+          );
+        });
+
+        list.sort((a, b) => {
+          switch (state.sortBy) {
+            case "stat_desc":
+              return b.statValue - a.statValue || a.rank - b.rank;
+            case "stat_asc":
+              return a.statValue - b.statValue || a.rank - b.rank;
+            case "name_asc":
+              return a.name.localeCompare(b.name, "es");
+            case "rank_asc":
+            default:
+              return a.rank - b.rank;
+          }
+        });
+
+        return list;
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getRankMedalClasses(rank) {
+        if (rank === 1) return "bg-amber-400/20 text-amber-300 border-amber-400/60";
+        if (rank === 2) return "bg-slate-300/15 text-slate-200 border-slate-300/45";
+        if (rank === 3) return "bg-orange-500/20 text-orange-300 border-orange-400/50";
+        return "bg-sky-500/15 text-sky-300 border-sky-400/35";
+      }
+
+      function renderRanking() {
+        const filtered = getFilteredAndSortedPlayers();
+
+        if (!filtered.length) {
+          el.rankingContainer.innerHTML = `
+            <div class="rounded-2xl border border-slate-800 bg-slate-950/80 p-10 text-center">
+              <p class="font-display text-lg font-bold uppercase tracking-wider text-sky-300">
+                Sin resultados en el radar
+              </p>
+              <p class="mt-1 text-sm text-slate-400">
+                No se encontraron jugadores que coincidan con "${escapeHtml(state.searchQuery)}".
+              </p>
+              <button
+                id="btnClearSearch"
+                type="button"
+                class="mt-4 rounded-xl border border-sky-400/40 bg-sky-500/15 px-4 py-2 text-xs font-bold uppercase tracking-wider text-sky-200 hover:bg-sky-500/25 transition cursor-pointer"
+              >
+                Limpiar búsqueda
+              </button>
+            </div>
+          `;
+          const btnClear = document.getElementById("btnClearSearch");
+          if (btnClear) {
+            btnClear.addEventListener("click", () => {
+              state.searchQuery = "";
+              el.searchInput.value = "";
+              renderRanking();
+            });
+          }
+          return;
+        }
+
+        if (state.viewMode === "list") {
+          el.rankingContainer.innerHTML = `
+            <div class="space-y-3">
+              ${filtered
+                .map((p) => {
+                  const isTop1 = p.rank === 1;
+                  const fallbackSrc = buildAvatarPlaceholder(p.name);
+                  return `
+                    <article
+                      data-player-id="${escapeHtml(p.id)}"
+                      class="player-item metal-card ${isTop1 ? "top-1-glow" : ""} flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between cursor-pointer"
+                    >
+                      <div class="flex items-center gap-3.5 min-w-0">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border font-display text-sm font-bold ${getRankMedalClasses(p.rank)}">
+                          #${p.rank}
+                        </span>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                          <img
+                            src="${escapeHtml(p.photo)}"
+                            alt="${escapeHtml(p.name)}"
+                            onerror="this.onerror=null;this.src='${escapeHtml(fallbackSrc)}';"
+                            class="h-12 w-12 rounded-xl border border-sky-400/40 object-cover bg-slate-900"
+                          />
+                          <span class="rounded-lg border border-amber-400/45 bg-amber-500/15 px-2.5 py-1 font-display text-sm font-bold text-amber-300">
+                            ${escapeHtml(p.stat)}
+                          </span>
+                        </div>
+                        <div class="min-w-0">
+                          <h2 class="truncate font-display text-base sm:text-lg font-bold tracking-wide text-white">
+                            ${escapeHtml(p.name)}
+                          </h2>
+                          <p class="truncate text-xs text-slate-400">${escapeHtml(p.handle || p.position)}</p>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center justify-between sm:justify-end gap-4 border-t border-slate-800/80 pt-2.5 sm:border-0 sm:pt-0">
+                        <div class="text-left sm:text-right">
+                          <div class="text-[11px] uppercase tracking-wider text-slate-400">Precio</div>
+                          <div class="font-display text-lg font-bold text-amber-300">${escapeHtml(p.stat)}</div>
+                        </div>
+                        <span class="rounded-lg border border-sky-400/35 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-200">
+                          Ver ficha →
+                        </span>
+                      </div>
+                    </article>
+                  `;
+                })
+                .join("")}
+            </div>
+          `;
+        } else {
+          el.rankingContainer.innerHTML = `
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              ${filtered
+                .map((p) => {
+                  const isTop1 = p.rank === 1;
+                  const fallbackSrc = buildAvatarPlaceholder(p.name);
+                  return `
+                    <article
+                      data-player-id="${escapeHtml(p.id)}"
+                      class="player-item metal-card ${isTop1 ? "top-1-glow" : ""} flex flex-col justify-between rounded-2xl p-5 cursor-pointer"
+                    >
+                      <div>
+                        <div class="flex items-start justify-between gap-3">
+                          <span class="inline-flex items-center rounded-lg border px-2.5 py-1 font-display text-xs font-bold tracking-wider uppercase ${getRankMedalClasses(p.rank)}">
+                            #${p.rank}
+                          </span>
+                          <span class="rounded-md bg-slate-900/90 border border-slate-700/70 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-sky-300 truncate max-w-[165px]">
+                            ${escapeHtml(p.position)}
+                          </span>
+                        </div>
+
+                        <div class="mt-4 flex items-center gap-3">
+                          <div class="flex items-center gap-2 shrink-0">
+                            <img
+                              src="${escapeHtml(p.photo)}"
+                              alt="${escapeHtml(p.name)}"
+                              onerror="this.onerror=null;this.src='${escapeHtml(fallbackSrc)}';"
+                              class="h-14 w-14 rounded-2xl border border-sky-400/45 object-cover bg-slate-900"
+                            />
+                            <span class="rounded-xl border border-amber-400/45 bg-amber-500/15 px-2.5 py-1 font-display text-sm font-bold text-amber-300">
+                              ${escapeHtml(p.stat)}
+                            </span>
+                          </div>
+                          <div class="min-w-0">
+                            <h2 class="truncate font-display text-base sm:text-lg font-bold tracking-wide text-white">
+                              ${escapeHtml(p.name)}
+                            </h2>
+                            <p class="truncate text-xs text-slate-400">${escapeHtml(p.handle || p.id)}</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="mt-5 flex items-center justify-between border-t border-slate-800/90 pt-3.5">
+                        <div>
+                          <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Precio Actual</div>
+                          <div class="font-display text-xl font-bold text-amber-300">${escapeHtml(p.stat)}</div>
+                        </div>
+                        <span class="text-xs font-semibold text-sky-300">Inspeccionar →</span>
+                      </div>
+                    </article>
+                  `;
+                })
+                .join("")}
+            </div>
+          `;
+        }
+
+        el.rankingContainer.querySelectorAll(".player-item").forEach((card) => {
+          card.addEventListener("click", () => {
+            const playerId = card.getAttribute("data-player-id");
+            const found = state.players.find((item) => item.id === playerId);
+            if (found) openPlayerModal(found);
+          });
+        });
+      }
+
+      function openPlayerModal(player) {
+        const fallbackSrc = buildAvatarPlaceholder(player.name);
+        el.modalAvatar.src = player.photo;
+        el.modalAvatar.alt = player.name;
+        el.modalAvatar.onerror = () => {
+          el.modalAvatar.onerror = null;
+          el.modalAvatar.src = fallbackSrc;
+        };
+
+        el.modalRankBadge.textContent = `PUESTO #${player.rank} • ${player.club || "P. AZURE LATCH"}`;
+        el.modalPlayerName.textContent = player.name;
+        el.modalPlayerMeta.textContent = player.handle ? `Usuario: ${player.handle}` : player.position || "";
+        el.modalPlayerId.textContent = `ID: ${player.id}`;
+        el.modalPlayerStat.textContent = player.stat;
+
+        const baseScore = Math.min(98, Math.max(68, 72 + Math.round(Math.log10(Math.max(10, player.statValue)) * 3) - Math.min(12, player.rank)));
+        const egoScore = Math.min(99, baseScore + 4);
+        const visionScore = Math.min(99, Math.max(65, baseScore - 2));
+        const impactScore = Math.min(99, Math.max(66, baseScore + 1));
+
+        el.modalEgoRating.textContent = `${baseScore} OVR`;
+        el.attrEgoVal.textContent = `${egoScore}/99`;
+        el.attrEgoBar.style.width = `${egoScore}%`;
+
+        el.attrVisionVal.textContent = `${visionScore}/99`;
+        el.attrVisionBar.style.width = `${visionScore}%`;
+
+        el.attrImpactVal.textContent = `${impactScore}/99`;
+        el.attrImpactBar.style.width = `${impactScore}%`;
+
+        el.playerModal.classList.remove("hidden");
+        el.playerModal.classList.add("flex");
+      }
+
+      function closePlayerModal() {
+        el.playerModal.classList.add("hidden");
+        el.playerModal.classList.remove("flex");
+      }
+
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        if (mode === "cards") {
+          el.btnViewCards.className = "inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition cursor-pointer";
+          el.btnViewList.className = "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer";
+        } else {
+          el.btnViewList.className = "inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition cursor-pointer";
+          el.btnViewCards.className = "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer";
+        }
+        renderRanking();
+      }
+
+      el.searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderRanking();
+      });
+
+      el.sortSelect.addEventListener("change", (e) => {
+        state.sortBy = e.target.value;
+        renderRanking();
+      });
+
+      el.btnViewCards.addEventListener("click", () => setViewMode("cards"));
+      el.btnViewList.addEventListener("click", () => setViewMode("list"));
+      el.btnReload.addEventListener("click", () => fetchRankingFromFirebase(true));
+
+      el.btnCloseModal.addEventListener("click", closePlayerModal);
+      el.btnModalDone.addEventListener("click", closePlayerModal);
+      el.playerModal.addEventListener("click", (e) => {
+        if (e.target === el.playerModal) closePlayerModal();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closePlayerModal();
+      });
+
+      activateDemoMode();
+    })();
+  </script>
+</body>
+</html>
